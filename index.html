@@ -243,7 +243,7 @@ html,body{overflow-x:hidden}#khand{gap:2px;grid-template-columns:repeat(10,minma
 .phb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .phb .o,.phb label{font-size:14px;padding:9px 14px;cursor:pointer;border-radius:12px;border:0;font-weight:700;color:#fff;background:#e8741f}
 .phs{font-size:13px;text-align:center;margin-top:6px;opacity:.9}
-.pa.big{flex-direction:column;align-items:stretch;text-align:center}.pa.big img{width:100%;max-width:340px;height:auto;aspect-ratio:1;margin:0 auto;display:block;cursor:zoom-in}.pa.big .b{text-align:center}.pa.big button{padding:12px 22px;font-size:16px}#zoomov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:flex;align-items:center;justify-content:center}#zoomov img{max-width:96vw;max-height:92vh;border-radius:8px;image-rendering:auto}.pa{display:flex;gap:10px;align-items:center;margin:8px 0}.pa img{width:96px;height:96px;border-radius:12px;object-fit:cover}.pa .b{flex:1}.pa button{margin:4px 4px 0 0}
+.pa.big{flex-direction:column;align-items:stretch;text-align:center}.pa.big img{width:100%;max-width:340px;height:auto;aspect-ratio:1;margin:0 auto;display:block;cursor:zoom-in}.pa.big .b{text-align:center}.pa.big button{padding:8px 16px;font-size:14px;width:auto;min-width:0;margin:8px 4px 0}#zoomov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:flex;align-items:center;justify-content:center}#zoomov img{max-width:96vw;max-height:92vh;border-radius:8px;image-rendering:auto}.pa{display:flex;gap:10px;align-items:center;margin:8px 0}.pa img{width:96px;height:96px;border-radius:12px;object-fit:cover}.pa .b{flex:1}.pa button{margin:4px 4px 0 0}
 .kscore{align-items:stretch}.kscore .kc{height:66px;box-sizing:border-box;border:2px solid transparent;justify-content:space-between;padding:2px 3px!important;overflow:hidden}
 .kscore .kc.me{border-color:#4a8bd9}
 .kscore .kc .md{font-size:15px!important;line-height:1}.kscore .kc:not(.kt) .pn{flex-direction:row!important;gap:3px}
@@ -1315,7 +1315,7 @@ function kTop3(){
  const L=kNames().filter(n=>(tot[n]||0)>0).sort((a,b)=>(tot[b]||0)-(tot[a]||0)).slice(0,3),med=['🥇','🥈','🥉'];
  let h='<div class="kc kt"><span class="md">🏆</span><span class="pn"><span class="kn2">BU TUR</span><span class="kn2">İLK 3</span></span><b></b></div>';
  for(let i=0;i<3;i++){const n=L[i];
-  h+=n?`<div class="kc ${n==='Sen'?'me':''}"><span class="md">${med[i]}</span><span class="pn"><span class="pv">${kavOf(n,K.found.find(f=>f.who===n))}</span><span class="kn2">${esc(dn(n))}</span></span><b>${tot[n]}</b></div>`
+  h+=n?`<div class="kc ${n==='Sen'?'me':''}"><span class="md">${med[i]}</span><span class="pn"><span class="pv" data-uid="${(R.user&&(K.found.find(f=>f.who===n)||{}).uid)||''}">${kavOf(n,K.found.find(f=>f.who===n))}</span><span class="kn2">${esc(dn(n))}</span></span><b>${tot[n]}</b></div>`
       :`<div class="kc"><span class="md">${med[i]}</span><span class="pn"><span class="kn2">-</span></span><b></b></div>`}
  return h;
 }
