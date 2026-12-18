@@ -243,7 +243,7 @@ html,body{overflow-x:hidden}#khand{gap:2px;grid-template-columns:repeat(10,minma
 .phb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .phb .o,.phb label{font-size:14px;padding:9px 14px;cursor:pointer;border-radius:12px;border:0;font-weight:700;color:#fff;background:#e8741f}
 .phs{font-size:13px;text-align:center;margin-top:6px;opacity:.9}
-.pa{display:flex;gap:10px;align-items:center;margin:8px 0}.pa img{width:96px;height:96px;border-radius:12px;object-fit:cover}.pa .b{flex:1}.pa button{margin:4px 4px 0 0}
+.pa.big{flex-direction:column;align-items:stretch;text-align:center}.pa.big img{width:100%;max-width:340px;height:auto;aspect-ratio:1;margin:0 auto;display:block;cursor:zoom-in}.pa.big .b{text-align:center}.pa.big button{padding:12px 22px;font-size:16px}#zoomov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:flex;align-items:center;justify-content:center}#zoomov img{max-width:96vw;max-height:92vh;border-radius:8px;image-rendering:auto}.pa{display:flex;gap:10px;align-items:center;margin:8px 0}.pa img{width:96px;height:96px;border-radius:12px;object-fit:cover}.pa .b{flex:1}.pa button{margin:4px 4px 0 0}
 .kscore{align-items:stretch}.kscore .kc{height:66px;box-sizing:border-box;border:2px solid transparent;justify-content:space-between;padding:2px 3px!important;overflow:hidden}
 .kscore .kc.me{border-color:#4a8bd9}
 .kscore .kc .md{font-size:15px!important;line-height:1}.kscore .kc:not(.kt) .pn{flex-direction:row!important;gap:3px}
@@ -824,6 +824,7 @@ const trErr=m=>{m=String(m&&m.message||m||'');
  if(/Email not confirmed/i.test(m))return 'E-postanı doğrulaman gerekiyor.';
  if(/rate limit|too many/i.test(m))return 'Çok fazla deneme. Biraz bekle.';
  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'İnternet bağlantısı yok ya da sunucuya ulaşılamıyor.';
+ if(/username_cooldown/i.test(m)){const n=(m.match(/username_cooldown:\s*(\d+)/)||[])[1]||7;return 'Takma adı haftada bir değiştirebilirsin. '+n+' gün sonra tekrar deneyebilirsin.'}
  if(/username_blocked/i.test(m))return 'Bu takma ad uygun değil. Küfür, müstehcen ya da siyasi içerik kabul edilmiyor.';
  if(/username_nick/i.test(m))return 'Bu takma ad kullanılamıyor (görünmez karakter, taklit edilebilir ya da ayrılmış bir kelime olabilir).';
  if(/Database error saving new user|duplicate key|username/i.test(m))return 'Bu kullanıcı adı alınmış ya da geçersiz.';
@@ -974,6 +975,8 @@ async function ract(a,d){
   try{const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;await sb.auth.signOut().catch(()=>{});R.user=null;R.me=null;toast('Hesabın silindi.');go('auth')}catch(e){toast(trErr(e))}
   return;
  case 'r_svname':{const v=($('f_name').value||'').trim();
+  if(R.me&&v===R.me.username)return toast('Takma ad zaten bu.');
+  if(nickOk(v)&&!confirm('Takma adını değiştirirsen 7 gün boyunca tekrar değiştiremezsin. Devam edilsin mi?'))return;
   if(!nickOk(v))return toast('Takma ad 2-20 karakter olmalı, en az bir harf ya da rakam içermeli.');
   const r=await sb.from('profiles').update({username:v}).eq('id',R.user.id).select().single();
   if(r.error)return toast(trErr(r.error));R.me=r.data;R.prof[R.user.id]=r.data;APP.me.name=v;save();toast('Kaydedildi.');show();return}
@@ -1019,7 +1022,7 @@ vHome=function(){
  return `<div class="prof"><div class="avb" data-uid="${R.user.id}">${AV[m.avatar]}</div><h2>${esc(m.username)}</h2><div class="sk">Skor: <b>${m.score||0}</b></div><button class="o" data-act="r_avt" style="margin-top:8px">${R.avOpen?'Kapat':'Resmi değiştir'}</button>${phUi()}${R.avOpen?'<div class="avp"><div class="avs">'+AV.map((a,i)=>`<button data-act="r_av" data-i="${i}" class="${i===m.avatar?'on':''}">${a}</button>`).join('')+'</div></div>':''}</div>
  <div class="card"><b>İstatistikler</b>${tb(myStatsR())}</div>
  <div class="card"><b>Ayarlar</b>
-  <label>Kullanıcı adı</label><div class="fr"><input id="f_name" maxlength="40" value="${esc(m.username)}"><button data-act="r_svname">Kaydet</button></div>
+  <label>Kullanıcı adı</label><div class="fr"><input id="f_name" maxlength="40" value="${esc(m.username)}"><button data-act="r_svname">Kaydet</button></div><p class="mu" style="font-size:12px;margin:4px 0 0">Takma adı 7 günde bir değiştirebilirsin.</p>
   <label>Şifre</label><div class="fr"><input id="f_pass" type="password" placeholder="yeni şifre"><button data-act="r_svpass">Kaydet</button></div>
   <label>E-posta</label><div class="fr"><input value="${esc(R.user.email||'')}" disabled></div>
 </div>
@@ -1146,7 +1149,7 @@ async function phInit(){
  try{
   const a=await sb.rpc('am_admin');R.adm=!!(a&&a.data);
   const s=await sb.rpc('photo_status');const n=JSON.stringify(s&&s.data||{});
-  if(n!==JSON.stringify(R.ph||{})){R.ph=(s&&s.data)||{};if(VIEW==='home')show()}
+  if(n!==JSON.stringify(R.ph||{})){const o=R.ph||{},nw=(s&&s.data)||{};if(o.status==='pending'){if(nw.status==='rejected')toast('❌ Fotoğrafın uygun bulunmadı. Yüzünün net göründüğü başka bir fotoğraf deneyebilirsin.');else if(nw.has&&nw.status!=='pending')toast('✅ Fotoğrafın onaylandı.')}R.ph=nw;if(VIEW==='home')show()}
   if(R.adm)loadPend();
  }catch(e){}
 }
@@ -1167,7 +1170,7 @@ function phUi(){
 function vPAdm(){
  const L=R.pend||[];
  if(!L.length)return '<p class="mu" style="text-align:center;margin-top:30px">Onay bekleyen fotoğraf yok.</p>';
- return L.map(x=>`<div class="card"><div class="pa"><img alt="" src="${x.data}"><div class="b"><b>${esc(x.name)}</b><br><button class="g" data-act="r_phok" data-id="${x.id}" data-uid="${x.uid}">Onayla</button><button class="r" data-act="r_phno" data-id="${x.id}" data-uid="${x.uid}">Reddet</button></div></div></div>`).join('');
+ return L.map(x=>`<div class="card"><div class="pa big"><img alt="" src="${x.data}" data-zoom="1"><div class="b"><b>${esc(x.name)}</b><br><button class="g" data-act="r_phok" data-id="${x.id}" data-uid="${x.uid}">Onayla</button><button class="r" data-act="r_phno" data-id="${x.id}" data-uid="${x.uid}">Reddet</button></div></div></div>`).join('');
 }
 async function phUpload(f){
  if(!f||!sb)return;
@@ -1175,13 +1178,15 @@ async function phUpload(f){
   const url=URL.createObjectURL(f);
   const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
   const n=Math.min(im.width,im.height),sx=(im.width-n)/2,sy=(im.height-n)/2;
-  const c=document.createElement('canvas');c.width=c.height=160;
-  c.getContext('2d').drawImage(im,sx,sy,n,n,0,0,160,160);URL.revokeObjectURL(url);
-  const d=c.toDataURL('image/jpeg',.72);
+  const c=document.createElement('canvas');c.width=c.height=360;
+  c.getContext('2d').drawImage(im,sx,sy,n,n,0,0,360,360);URL.revokeObjectURL(url);
+  let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>58000&&q>.3){q-=.08;d=c.toDataURL('image/jpeg',q)}
+  if(d.length>58000)throw new Error('big');
   const r=await sb.rpc('photo_submit',{d});if(r.error)throw r.error;
   R.ph=Object.assign({},R.ph,{status:'pending'});toast('Fotoğrafın onaya gönderildi. Onaylanınca herkes görecek.');show();
  }catch(e){toast('Fotoğraf yüklenemedi.')}
 }
+document.addEventListener('click',e=>{const z=e.target&&e.target.closest&&e.target.closest('img[data-zoom]');if(z){const o=document.createElement('div');o.id='zoomov';o.innerHTML='<img alt="" src="'+z.src+'">';o.onclick=()=>o.remove();document.body.appendChild(o)}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='phf'){const f=e.target.files&&e.target.files[0];phUpload(f);e.target.value=''}});
 setInterval(fit,250);window.addEventListener('resize',fit);
 setInterval(rgPoll,4000);
