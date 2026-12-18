@@ -11,7 +11,6 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icon-192.png">
 <title>Kelimeler Yetmez</title>
 <meta name="claude:search" content="Türkçe, sıra tabanlı kelime çalma oyunu denemesi. Bilgisayara karşı üç seviye ya da iki kişi. Tahtadaki son kelimenin son harfinden ya da son birkaç harfinden devam eden yeni kelime kurar ve o kısmı çalarsın. Eklediğin harfler tahtada hemen belirir. Mavi ve kırmızı harf karoları, nadir harflere yüksek puan, bıçak, bomba, dönüştür ve harf değiştirme jokerleri, pas ve teslim olma var. Ayrıca 10 dakikalık, 10 harften kelime bulma turu (Kalem) var.">
 <style>
@@ -93,7 +92,7 @@ button.g{background:#1e9e4a;color:#fff}button.y{background:#c9a400;color:#fff}bu
 #gm .msg{height:20px;min-height:20px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .board .c{aspect-ratio:auto;font-size:var(--fs,16px)}
 .au{max-width:380px;margin:30px auto 0}.au h1{text-align:center;margin:10px 0 2px}.au .mu{margin:4px 0 14px}
-.au input{width:100%;margin:5px 0}.au .big{margin-top:12px}
+.au input{width:100%;margin:5px 0}.au .big{margin-top:12px}#hc{width:auto!important;min-width:104px;background:#d93025!important;color:#fff!important;font-size:15px!important;font-weight:800;padding:0 12px 3px!important;gap:6px;border-radius:20px!important;box-shadow:0 2px 0 #8f1d15,0 0 0 2px rgba(255,255,255,.35)}#hc.un{background:#1e9e4a!important;box-shadow:0 2px 0 #11702f,0 0 0 2px rgba(255,255,255,.35);animation:hcp 1.1s infinite}#hc.un::after{display:none!important}@keyframes hcp{50%{box-shadow:0 2px 0 #11702f,0 0 0 6px rgba(255,213,79,.8)}}.cofb{position:sticky;top:-6px;text-align:center;font-size:12px;color:var(--muted);padding:2px 0 6px;background:inherit}.cofb button{background:transparent;color:var(--muted);text-decoration:underline;padding:2px 6px;font-size:12px}
 .lbt button{font-size:13px;padding:10px 2px}
 .lbc{text-align:center;font-weight:700;margin:6px 0 10px}
 .lbr{align-items:center}.lbk{width:34px;text-align:center;font-weight:800;font-size:18px;color:var(--muted);flex:none}
@@ -244,7 +243,7 @@ html,body{overflow-x:hidden}#khand{gap:2px;grid-template-columns:repeat(10,minma
 .phb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .phb .o,.phb label{font-size:14px;padding:9px 14px;cursor:pointer;border-radius:12px;border:0;font-weight:700;color:#fff;background:#e8741f}
 .phs{font-size:13px;text-align:center;margin-top:6px;opacity:.9}
-.pa{display:flex;gap:10px;align-items:center;margin:8px 0}.pa img{width:96px;height:96px;border-radius:12px;object-fit:cover}.pa .b{flex:1}.pa button{margin:4px 4px 0 0}
+.pa.big{flex-direction:column;align-items:stretch;text-align:center}.pa.big img{width:100%;max-width:340px;height:auto;aspect-ratio:1;margin:0 auto;display:block;cursor:zoom-in}.pa.big .b{text-align:center}.pa.big button{padding:8px 16px;font-size:14px;width:auto;min-width:0;margin:8px 4px 0}#zoomov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:flex;align-items:center;justify-content:center}#zoomov img{max-width:96vw;max-height:92vh;border-radius:8px;image-rendering:auto}.pa{display:flex;gap:10px;align-items:center;margin:8px 0}.pa img{width:96px;height:96px;border-radius:12px;object-fit:cover}.pa .b{flex:1}.pa button{margin:4px 4px 0 0}
 .kscore{align-items:stretch}.kscore .kc{height:66px;box-sizing:border-box;border:2px solid transparent;justify-content:space-between;padding:2px 3px!important;overflow:hidden}
 .kscore .kc.me{border-color:#4a8bd9}
 .kscore .kc .md{font-size:15px!important;line-height:1}.kscore .kc:not(.kt) .pn{flex-direction:row!important;gap:3px}
@@ -266,7 +265,7 @@ html,body{overflow-x:hidden}#khand{gap:2px;grid-template-columns:repeat(10,minma
 </style>
 </head>
 <body>
-<header id="hd"><button class="hb" id="hb">←</button><b id="ht"></b><button class="hb" id="hc">💬</button></header>
+<header id="hd"><button class="hb" id="hb">←</button><b id="ht"></b><button class="hb" id="hc">💬 Sohbet</button></header>
 <main id="gm">
 <div class="bar" id="bar"></div>
 <div class="board" id="board"></div>
@@ -699,7 +698,7 @@ function chrome(){
  document.body.classList.toggle('authv',VIEW==='auth');
  const T={home:'KELİMELER YETMEZ',online:'ARKADAŞLARIM',prof:'PROFİL',chat:'SOHBET',games:'OYUNLARIM',analysis:'OYUN ANALİZİ',rprof:'PROFİL',rchat:'SOHBET',padm:'FOTOĞRAF ONAYI',lb:'PUAN TABLOSU'};
  $('hd').style.display=(VIEW==='kalem'||VIEW==='auth')?'none':'';$('nav').style.display=(VIEW==='auth')?'none':'';
- let t=T[VIEW]||'';if(VIEW==='game'&&CUR)t='vs '+(CUR.real?CUR.oppName:P(CUR.opp).name);if(VIEW==='chat')t=P(VP.id).name;if(VIEW==='rchat'){const u=R.prof[VP.id];t=u?u.username:'SOHBET'}
+ let t=T[VIEW]||'';if(VIEW==='game'&&CUR)t='vs '+(CUR.real?CUR.oppName:P(CUR.opp).name);if(VIEW==='chat')t=P(VP.id).name;if(VIEW==='rchat'){const u=R.prof[VP.id];t=u?u.username:(CUR&&CUR.opp===VP.id?CUR.oppName:'SOHBET')}
  $('ht').textContent=t;
  $('hb').style.visibility=['prof','chat','game','analysis','rprof','rchat','padm'].includes(VIEW)?'visible':'hidden';
  $('hc').style.display=(VIEW==='game'&&CUR&&(CUR.real||canChat(P(CUR.opp))))?'':'none';
@@ -722,7 +721,7 @@ function back(){
  else if(VIEW==='chat')go('prof',{id:VP.id});
  else if(VIEW==='rprof'){if(VP.from==='game'&&CUR)go('game');else if(VP.from==='kalem')go('kalem');else if(VP.from==='lb')go('lb');else go('online',{tab:VP.tab})}
  else if(VIEW==='padm')go('home');
- else if(VIEW==='rchat')go('rprof',{id:VP.id,tab:VP.tab});
+ else if(VIEW==='rchat'){if(VP.from==='game'&&CUR)go('game');else go('rprof',{id:VP.id,tab:VP.tab})}
  else if(VIEW==='auth')return false;
  else if(VIEW==='game'||VIEW==='analysis')go('games');
  else if(VIEW!=='home')go('home');
@@ -779,7 +778,7 @@ $('vw').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cm')ac
 document.querySelectorAll('#nav button').forEach(b=>{b.onclick=()=>go(b.dataset.v)});
 $('hb').onclick=back;
 window.addEventListener('resize',()=>{if(VIEW==='game')fitBoard()});
-$('hc').onclick=()=>{if(!CUR)return;if(CUR.real){R.msgs=[];go('rchat',{id:CUR.opp});rchatPull(true)}else go('chat',{id:CUR.opp})};
+$('hc').onclick=()=>{if(!CUR)return;if(CUR.real){R.msgs=[];go('rchat',{id:CUR.opp,from:'game'});rchatPull(true)}else go('chat',{id:CUR.opp})};
 function fitBoard(){
  if(VIEW!=='game')return;
  const gm=$('gm'),b=$('board'),cs0=getComputedStyle(gm);let used=0;
@@ -825,6 +824,7 @@ const trErr=m=>{m=String(m&&m.message||m||'');
  if(/Email not confirmed/i.test(m))return 'E-postanı doğrulaman gerekiyor.';
  if(/rate limit|too many/i.test(m))return 'Çok fazla deneme. Biraz bekle.';
  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'İnternet bağlantısı yok ya da sunucuya ulaşılamıyor.';
+ if(/username_cooldown/i.test(m)){const n=(m.match(/username_cooldown:\s*(\d+)/)||[])[1]||7;return 'Takma adı haftada bir değiştirebilirsin. '+n+' gün sonra tekrar deneyebilirsin.'}
  if(/username_blocked/i.test(m))return 'Bu takma ad uygun değil. Küfür, müstehcen ya da siyasi içerik kabul edilmiyor.';
  if(/username_nick/i.test(m))return 'Bu takma ad kullanılamıyor (görünmez karakter, taklit edilebilir ya da ayrılmış bir kelime olabilir).';
  if(/Database error saving new user|duplicate key|username/i.test(m))return 'Bu kullanıcı adı alınmış ya da geçersiz.';
@@ -919,15 +919,21 @@ function vRProf(){
 }
 function rchatHtml(){
  const me=R.user.id;
- return R.msgs.map(x=>`<div class="bub ${x.sender===me?'me':'th'}">${esc(x.body)}<small>${hm(x.created_at)}</small></div>`).join('')||'<p class="mu">Henüz mesaj yok.</p>';
+ const co=(R.coff||{})[VP.id]||{};const cof=`<div class="cofb">${co.them?'Rakip sohbeti kapattı. ':co.me?'Sohbeti kapattın. ':''}<button data-act="r_coff">${co.me?'Sohbeti aç':'Sohbeti kapat'}</button></div>`;
+ return cof+R.msgs.map(x=>`<div class="bub ${x.sender===me?'me':'th'}">${esc(x.body)}<small>${hm(x.created_at)}</small></div>`).join('')||'<p class="mu">Henüz mesaj yok.</p>';
 }
+function rchatOk(id){const r=rel(id);if(r.blockedByMe||r.blocksMe)return false;const co=(R.coff||{})[id]||{};if(co.me||co.them)return false;return r.friend||!!(CUR&&CUR.real&&CUR.opp===id&&CUR.j&&CUR.j.status==='active')}
 function vRChat(){
- const r=rel(VP.id),ok=r.friend&&!r.blockedByMe&&!r.blocksMe;
+ const r=rel(VP.id),ok=rchatOk(VP.id);
  return `<div class="chat" id="rcb">${rchatHtml()}</div><div class="fr cin"><input id="rcm" maxlength="200" placeholder="${ok?'Mesaj yaz':'Sohbet kapalı.'}" ${ok?'':'disabled'}><button class="g" data-act="r_send" ${ok?'':'disabled'}>Gönder</button></div>`;
 }
 async function rchatPull(force){
  if(!sb||!R.user||VIEW!=='rchat')return;const id=VP.id,me=R.user.id;
  try{
+  rchatPull.n=(rchatPull.n||0)+1;
+  if(force||rchatPull.n%3===0){const o=await sb.rpc('chat_off_get',{target:id});
+   if(o&&o.data&&VIEW==='rchat'&&VP.id===id){R.coff=R.coff||{};const was=JSON.stringify(R.coff[id]||{});R.coff[id]=o.data;
+    if(JSON.stringify(o.data)!==was){const val=($('rcm')||{}).value||'';show();if($('rcm'))$('rcm').value=val}}}
   const q=await sb.from('messages').select('*').or(`and(sender.eq.${me},receiver.eq.${id}),and(sender.eq.${id},receiver.eq.${me})`).order('id',{ascending:true}).limit(200);
   if(q.error||VIEW!=='rchat'||VP.id!==id)return;
   const changed=force||q.data.length!==R.msgs.length||(q.data.length&&q.data[q.data.length-1].id!==(R.msgs[R.msgs.length-1]||{}).id);
@@ -969,6 +975,8 @@ async function ract(a,d){
   try{const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;await sb.auth.signOut().catch(()=>{});R.user=null;R.me=null;toast('Hesabın silindi.');go('auth')}catch(e){toast(trErr(e))}
   return;
  case 'r_svname':{const v=($('f_name').value||'').trim();
+  if(R.me&&v===R.me.username)return toast('Takma ad zaten bu.');
+  if(nickOk(v)&&!confirm('Takma adını değiştirirsen 7 gün boyunca tekrar değiştiremezsin. Devam edilsin mi?'))return;
   if(!nickOk(v))return toast('Takma ad 2-20 karakter olmalı, en az bir harf ya da rakam içermeli.');
   const r=await sb.from('profiles').update({username:v}).eq('id',R.user.id).select().single();
   if(r.error)return toast(trErr(r.error));R.me=r.data;R.prof[R.user.id]=r.data;APP.me.name=v;save();toast('Kaydedildi.');show();return}
@@ -986,9 +994,10 @@ async function ract(a,d){
   const r=await sb.rpc('search_users',{q:VP.q});if(r.error)toast(trErr(r.error));else{R.found=r.data||[];addProf(R.found)}show();return}
  case 'r_prof':go('rprof',{id:d.id,tab:VP.tab,from:d.from});rload();sb.from('profiles').select('id,username,avatar,score,wins,losses,draws').eq('id',d.id).single().then(q=>{if(q&&q.data){addProf([q.data]);if(VIEW==='rprof'&&VP.id===d.id)show()}}).catch(()=>{});return;
  case 'r_pst':showStats(R.prof[VP.id]);return;
+ case 'r_coff':{const co=(R.coff||{})[VP.id]||{};const r=await sb.rpc('chat_off_set',{target:VP.id,off:!co.me});if(r.error){toast(trErr(r.error));return}R.coff=R.coff||{};R.coff[VP.id]=Object.assign({},co,{me:!co.me});show();rchatPull(true);return}
  case 'r_chat':R.msgs=[];go('rchat',{id:VP.id,tab:VP.tab});rchatPull(true);return;
  case 'r_send':{const el=$('rcm'),tx=(el.value||'').trim();if(!tx)return;
-  const rr=rel(VP.id);if(!rr.friend||rr.blockedByMe||rr.blocksMe)return;
+  if(!rchatOk(VP.id))return;
   el.value='';
   const r=await sb.from('messages').insert({sender:R.user.id,receiver:VP.id,body:tx});
   if(r.error){el.value=tx;toast(trErr(r.error));return}
@@ -1013,7 +1022,7 @@ vHome=function(){
  return `<div class="prof"><div class="avb" data-uid="${R.user.id}">${AV[m.avatar]}</div><h2>${esc(m.username)}</h2><div class="sk">Skor: <b>${m.score||0}</b></div><button class="o" data-act="r_avt" style="margin-top:8px">${R.avOpen?'Kapat':'Resmi değiştir'}</button>${phUi()}${R.avOpen?'<div class="avp"><div class="avs">'+AV.map((a,i)=>`<button data-act="r_av" data-i="${i}" class="${i===m.avatar?'on':''}">${a}</button>`).join('')+'</div></div>':''}</div>
  <div class="card"><b>İstatistikler</b>${tb(myStatsR())}</div>
  <div class="card"><b>Ayarlar</b>
-  <label>Kullanıcı adı</label><div class="fr"><input id="f_name" maxlength="40" value="${esc(m.username)}"><button data-act="r_svname">Kaydet</button></div>
+  <label>Kullanıcı adı</label><div class="fr"><input id="f_name" maxlength="40" value="${esc(m.username)}"><button data-act="r_svname">Kaydet</button></div><p class="mu" style="font-size:12px;margin:4px 0 0">Takma adı 7 günde bir değiştirebilirsin.</p>
   <label>Şifre</label><div class="fr"><input id="f_pass" type="password" placeholder="yeni şifre"><button data-act="r_svpass">Kaydet</button></div>
   <label>E-posta</label><div class="fr"><input value="${esc(R.user.email||'')}" disabled></div>
 </div>
@@ -1140,7 +1149,7 @@ async function phInit(){
  try{
   const a=await sb.rpc('am_admin');R.adm=!!(a&&a.data);
   const s=await sb.rpc('photo_status');const n=JSON.stringify(s&&s.data||{});
-  if(n!==JSON.stringify(R.ph||{})){R.ph=(s&&s.data)||{};if(VIEW==='home')show()}
+  if(n!==JSON.stringify(R.ph||{})){const o=R.ph||{},nw=(s&&s.data)||{};if(o.status==='pending'){if(nw.status==='rejected')toast('❌ Fotoğrafın uygun bulunmadı. Yüzünün net göründüğü başka bir fotoğraf deneyebilirsin.');else if(nw.has&&nw.status!=='pending')toast('✅ Fotoğrafın onaylandı.')}R.ph=nw;if(VIEW==='home')show()}
   if(R.adm)loadPend();
  }catch(e){}
 }
@@ -1161,7 +1170,7 @@ function phUi(){
 function vPAdm(){
  const L=R.pend||[];
  if(!L.length)return '<p class="mu" style="text-align:center;margin-top:30px">Onay bekleyen fotoğraf yok.</p>';
- return L.map(x=>`<div class="card"><div class="pa"><img alt="" src="${x.data}"><div class="b"><b>${esc(x.name)}</b><br><button class="g" data-act="r_phok" data-id="${x.id}" data-uid="${x.uid}">Onayla</button><button class="r" data-act="r_phno" data-id="${x.id}" data-uid="${x.uid}">Reddet</button></div></div></div>`).join('');
+ return L.map(x=>`<div class="card"><div class="pa big"><img alt="" src="${x.data}" data-zoom="1"><div class="b"><b>${esc(x.name)}</b><br><button class="g" data-act="r_phok" data-id="${x.id}" data-uid="${x.uid}">Onayla</button><button class="r" data-act="r_phno" data-id="${x.id}" data-uid="${x.uid}">Reddet</button></div></div></div>`).join('');
 }
 async function phUpload(f){
  if(!f||!sb)return;
@@ -1169,13 +1178,15 @@ async function phUpload(f){
   const url=URL.createObjectURL(f);
   const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
   const n=Math.min(im.width,im.height),sx=(im.width-n)/2,sy=(im.height-n)/2;
-  const c=document.createElement('canvas');c.width=c.height=160;
-  c.getContext('2d').drawImage(im,sx,sy,n,n,0,0,160,160);URL.revokeObjectURL(url);
-  const d=c.toDataURL('image/jpeg',.72);
+  const c=document.createElement('canvas');c.width=c.height=360;
+  c.getContext('2d').drawImage(im,sx,sy,n,n,0,0,360,360);URL.revokeObjectURL(url);
+  let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>58000&&q>.3){q-=.08;d=c.toDataURL('image/jpeg',q)}
+  if(d.length>58000)throw new Error('big');
   const r=await sb.rpc('photo_submit',{d});if(r.error)throw r.error;
   R.ph=Object.assign({},R.ph,{status:'pending'});toast('Fotoğrafın onaya gönderildi. Onaylanınca herkes görecek.');show();
  }catch(e){toast('Fotoğraf yüklenemedi.')}
 }
+document.addEventListener('click',e=>{const z=e.target&&e.target.closest&&e.target.closest('img[data-zoom]');if(z){const o=document.createElement('div');o.id='zoomov';o.innerHTML='<img alt="" src="'+z.src+'">';o.onclick=()=>o.remove();document.body.appendChild(o)}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='phf'){const f=e.target.files&&e.target.files[0];phUpload(f);e.target.value=''}});
 setInterval(fit,250);window.addEventListener('resize',fit);
 setInterval(rgPoll,4000);
@@ -1275,7 +1286,7 @@ function gdot(){
   if(g.status==='pending'&&g.incoming)on=true;
   if(g.status==='active'&&g.myTurn){const k='o'+g.id;if(SEEN[k]===undefined){mark(k,tm(g.last))}else if(tm(g.last)>SEEN[k])on=true}
  });
- const hc=$('hc');if(hc)hc.classList.toggle('un',!!(VIEW==='game'&&CUR&&!CUR.real&&(APP.chats[CUR.opp]||[]).some(x=>x.from==='them'&&!x.read)));
+ const hc=$('hc');if(hc)hc.classList.toggle('un',!!(VIEW==='game'&&CUR&&(CUR.real?R.unread[CUR.opp]:(APP.chats[CUR.opp]||[]).some(x=>x.from==='them'&&!x.read))));
  actGames().forEach(g=>{if((APP.chats[g.opp]||[]).some(x=>x.from==='them'&&!x.read))on=true;if(g.S&&g.S.turn===0&&!g.S.over){const k='b'+g.id;if(SEEN[k]===undefined)mark(k,g.lastAt||0);else if((g.lastAt||0)>SEEN[k])on=true}});
  e.style.display=on?'':'none';
  if(ch)try{localStorage.setItem('ky_seen',JSON.stringify(SEEN))}catch(x){}
@@ -1304,7 +1315,7 @@ function kTop3(){
  const L=kNames().filter(n=>(tot[n]||0)>0).sort((a,b)=>(tot[b]||0)-(tot[a]||0)).slice(0,3),med=['🥇','🥈','🥉'];
  let h='<div class="kc kt"><span class="md">🏆</span><span class="pn"><span class="kn2">BU TUR</span><span class="kn2">İLK 3</span></span><b></b></div>';
  for(let i=0;i<3;i++){const n=L[i];
-  h+=n?`<div class="kc ${n==='Sen'?'me':''}"><span class="md">${med[i]}</span><span class="pn"><span class="pv">${kavOf(n,K.found.find(f=>f.who===n))}</span><span class="kn2">${esc(dn(n))}</span></span><b>${tot[n]}</b></div>`
+  h+=n?`<div class="kc ${n==='Sen'?'me':''}"><span class="md">${med[i]}</span><span class="pn"><span class="pv" data-uid="${(R.user&&(K.found.find(f=>f.who===n)||{}).uid)||''}">${kavOf(n,K.found.find(f=>f.who===n))}</span><span class="kn2">${esc(dn(n))}</span></span><b>${tot[n]}</b></div>`
       :`<div class="kc"><span class="md">${med[i]}</span><span class="pn"><span class="kn2">-</span></span><b></b></div>`}
  return h;
 }
