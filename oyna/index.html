@@ -696,11 +696,11 @@ function show(){
 }
 function chrome(){
  document.body.classList.toggle('authv',VIEW==='auth');
- const T={home:'KELİMELER YETMEZ',online:'ARKADAŞLARIM',prof:'PROFİL',chat:'SOHBET',games:'OYUNLARIM',analysis:'OYUN ANALİZİ',rprof:'PROFİL',rchat:'SOHBET',padm:'FOTOĞRAF ONAYI',lb:'PUAN TABLOSU'};
+ const T={home:'KELİMELER YETMEZ',online:'ARKADAŞLARIM',prof:'PROFİL',chat:'SOHBET',games:'OYUNLARIM',analysis:'OYUN ANALİZİ',rprof:'PROFİL',rchat:'SOHBET',padm:'FOTOĞRAF ONAYI',radm:'ŞİKÂYETLER',lb:'PUAN TABLOSU'};
  $('hd').style.display=(VIEW==='kalem'||VIEW==='auth')?'none':'';$('nav').style.display=(VIEW==='auth')?'none':'';
  let t=T[VIEW]||'';if(VIEW==='game'&&CUR)t='vs '+(CUR.real?CUR.oppName:P(CUR.opp).name);if(VIEW==='chat')t=P(VP.id).name;if(VIEW==='rchat'){const u=R.prof[VP.id];t=u?u.username:(CUR&&CUR.opp===VP.id?CUR.oppName:'SOHBET')}
  $('ht').textContent=t;
- $('hb').style.visibility=['prof','chat','game','analysis','rprof','rchat','padm'].includes(VIEW)?'visible':'hidden';
+ $('hb').style.visibility=['prof','chat','game','analysis','rprof','rchat','padm','radm'].includes(VIEW)?'visible':'hidden';
  $('hc').style.display=(VIEW==='game'&&CUR&&(CUR.real||canChat(P(CUR.opp))))?'':'none';$('hq').style.display=['home','online','games','lb','game'].includes(VIEW)?'flex':'none';
  const grp=VIEW==='prof'||VIEW==='chat'||VIEW==='rprof'||VIEW==='rchat'?'online':VIEW==='game'||VIEW==='analysis'?'games':VIEW;
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===grp));
@@ -719,8 +719,8 @@ function go(v,p){
 function back(){
  if(VIEW==='prof')go('online',{tab:VP.tab});
  else if(VIEW==='chat')go('prof',{id:VP.id});
- else if(VIEW==='rprof'){if(VP.from==='game'&&CUR)go('game');else if(VP.from==='kalem')go('kalem');else if(VP.from==='lb')go('lb');else go('online',{tab:VP.tab})}
- else if(VIEW==='padm')go('home');
+ else if(VIEW==='rprof'){if(VP.from==='game'&&CUR)go('game');else if(VP.from==='kalem')go('kalem');else if(VP.from==='lb')go('lb');else if(VP.from==='radm')go('radm');else go('online',{tab:VP.tab})}
+ else if(VIEW==='padm'||VIEW==='radm')go('home');
  else if(VIEW==='rchat'){if(VP.from==='game'&&CUR)go('game');else go('rprof',{id:VP.id,tab:VP.tab})}
  else if(VIEW==='auth')return false;
  else if(VIEW==='game'||VIEW==='analysis')go('games');
@@ -981,6 +981,8 @@ async function ract(a,d){
   const r=await sb.from('profiles').update({username:v}).eq('id',R.user.id).select().single();
   if(r.error)return toast(trErr(r.error));R.me=r.data;R.prof[R.user.id]=r.data;APP.me.name=v;save();toast('Kaydedildi.');show();return}
  case 'r_padm':go('padm');loadPend();return;
+ case 'r_radm':go('radm');loadRep();return;
+ case 'r_rdone':{const q=await sb.rpc('report_handle',{rid:+d.id,act:d.a});if(q.error)return toast(trErr(q.error));toast(d.a==='dismiss'?'Şikâyet kapatıldı.':d.a==='reset_name'?'Takma ad sıfırlandı.':'Fotoğraf kaldırıldı.');delete PH[d.uid];await loadRep();return}
  case 'r_phok':case 'r_phno':{const q=await sb.rpc('photo_review',{rid:+d.id,ok:a==='r_phok'});if(q.error)return toast(trErr(q.error));delete PH[d.uid];toast(a==='r_phok'?'Onaylandı.':'Reddedildi.');await loadPend();return}
  case 'r_phrm':{const q=await sb.rpc('photo_remove');if(q.error)return toast(trErr(q.error));PH[R.user.id]={d:'',t:Date.now()};R.ph={status:'none',has:false};toast('Fotoğraf kaldırıldı.');show();return}
  case 'r_avt':R.avOpen=!R.avOpen;show();return;
@@ -1150,7 +1152,7 @@ async function phInit(){
   const a=await sb.rpc('am_admin');R.adm=!!(a&&a.data);
   const s=await sb.rpc('photo_status');const n=JSON.stringify(s&&s.data||{});
   if(n!==JSON.stringify(R.ph||{})){const o=R.ph||{},nw=(s&&s.data)||{};if(o.status==='pending'){if(nw.status==='rejected')toast('❌ Fotoğrafın uygun bulunmadı. Yüzünün net göründüğü başka bir fotoğraf deneyebilirsin.');else if(nw.has&&nw.status!=='pending')toast('✅ Fotoğrafın onaylandı.')}R.ph=nw;if(VIEW==='home')show()}
-  if(R.adm)loadPend();
+  if(R.adm){loadPend();loadRep()}
  }catch(e){}
 }
 async function loadPend(){
@@ -1164,7 +1166,7 @@ function phUi(){
  h+='</div>';
  if(st==='pending')h+='<div class="phs">⏳ Fotoğrafın onay bekliyor</div>';
  else if(st==='rejected')h+='<div class="phs" style="color:#ff7a5c">❌ Fotoğrafın uygun bulunmadı. Başka bir fotoğraf yükleyebilirsin.</div>';
- if(R.adm)h+='<div class="phb"><button class="o" data-act="r_padm" style="background:#7b4fd0;color:#fff">🛡️ Onay bekleyen fotoğraflar'+(R.phn?' ('+R.phn+')':'')+'</button></div>';
+ if(R.adm)h+='<div class="phb"><button class="o" data-act="r_padm" style="background:#7b4fd0;color:#fff">🛡️ Onay bekleyen fotoğraflar'+(R.phn?' ('+R.phn+')':'')+'</button></div><div class="phb"><button class="o" data-act="r_radm" style="background:#c0392b;color:#fff">🚩 Şikâyetler'+(R.rpn?' ('+R.rpn+')':'')+'</button></div>';
  return h;
 }
 function vPAdm(){
@@ -1316,6 +1318,20 @@ document.getElementById('hq').onclick=()=>helpOpen(VIEW==='game'?'cal':VIEW==='g
 document.getElementById('kq').onclick=()=>helpOpen('bul');
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="h_intro"],[data-act="h_lic"]');if(!b)return;e.stopPropagation();if(b.dataset.act==='h_intro')helpOpen('all');else alert(LIC_TXT)},true);
 setTimeout(()=>introOpen(false),700);
+
+/* ---- Yönetici: şikâyet ekranı ---- */
+async function loadRep(){
+ try{const q=await sb.rpc('report_list');if(q.error)throw q.error;const n=JSON.stringify((q.data||[]).map(x=>x.id));
+  if(n!==loadRep.n||VIEW==='radm'){loadRep.n=n;R.reps=q.data||[];R.rpn=R.reps.length;if(VIEW==='radm'||VIEW==='home')show()}}catch(e){}
+}
+function vRAdm(){
+ const L=R.reps||[];
+ if(!L.length)return '<p class="mu" style="text-align:center;margin-top:30px">Bekleyen şikâyet yok.</p>';
+ return L.map(x=>`<div class="card"><b>${esc(x.reported_name)}</b> <span class="mu">hakkında şikâyet (toplam ${x.total})</span>
+ <p style="margin:6px 0">“${esc(x.reason)}”</p><small class="mu">Şikâyet eden: ${esc(x.reporter_name)} · ${hm(x.created_at)}</small>
+ <div class="fr" style="flex-wrap:wrap;gap:6px;margin-top:8px"><button class="o" data-act="r_prof" data-id="${x.reported}" data-from="radm">Profil</button><button class="g" data-act="r_rdone" data-id="${x.id}" data-a="dismiss">Kapat</button><button class="o" data-act="r_rdone" data-id="${x.id}" data-a="reset_name">Takma adı sıfırla</button><button class="r" data-act="r_rdone" data-id="${x.id}" data-a="remove_photo">Fotoğrafı kaldır</button></div></div>`).join('');
+}
+VIEWS.radm=vRAdm;
 
 setInterval(fit,250);window.addEventListener('resize',fit);
 setInterval(rgPoll,4000);
