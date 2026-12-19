@@ -942,7 +942,7 @@ async function rchatPull(force){
   if(q.data.some(m=>m.receiver===me&&!m.read_at)){await sb.from('messages').update({read_at:new Date().toISOString()}).eq('receiver',me).eq('sender',id).is('read_at',null);delete R.unread[id];chrome()}
  }catch(e){}
 }
-const askReason=()=>{const v=prompt('Şikâyet nedenini kısaca yaz:');return v&&v.trim().length>=3?v.trim().slice(0,500):null};
+const askReason=()=>{const v=prompt('Şikâyet nedenini kısaca yaz. Aranızdaki son 10 mesaj yöneticiye iletilir:');return v&&v.trim().length>=3?v.trim().slice(0,500):null};
 async function ract(a,d){
  const id=VP.id;
  const run=async(fn,okMsg)=>{try{const r=await fn();if(r&&r.error)throw r.error;if(okMsg)toast(okMsg);await rload()}catch(e){toast(trErr(e))}};
@@ -1260,7 +1260,7 @@ online:{t:'Arkadaşlarım ve sohbet',h:`
 <ul><li>Arkadaşlarınla her zaman yazışabilirsin.</li>
 <li>Arkadaş olmadığın biriyle <b>yalnızca aranızda devam eden bir oyun varken</b> yazışılır. Oyun içindeki kırmızı <b>💬 Sohbet</b> butonuna bas. Mesaj gelince buton yeşile döner.</li>
 <li>Sohbet ekranındaki <b>Sohbeti kapat</b> ile yazışmayı istediğin an kapatabilirsin. Taraflardan biri kapatırsa ikisi için de kapanır. Sen kapattıysan <b>Sohbeti aç</b> ile yeniden açabilirsin.</li>
-<li>Küfür, hakaret ve uygunsuz içerik yasaktır. Sorun yaşarsan şikâyet et ya da yasakla.</li></ul>`},
+<li>Küfür, hakaret ve uygunsuz içerik yasaktır. Sorun yaşarsan şikâyet et ya da yasakla. Şikâyet ettiğinde aranızdaki <b>son 10 mesaj</b> yöneticiye iletilir. Aynı kişiyi 24 saatte bir kez şikâyet edebilirsin. Şikâyetler otomatik işlem yapmaz, her şikâyeti yönetici inceler.</li></ul>`},
 games:{t:'Oyunlarım (Karşılıklı Oyun)',h:`
 <ul><li><b>Online rakip bul:</b> bekleyen bir oyuncuyla otomatik eşleşirsin. Eşleşince oyun hemen başlar.</li>
 <li><b>Aktif:</b> sürmekte olan oyunlar (en fazla 20). Sıra sendeyse yanında yeni bir işaret görünür. <b>Biten:</b> bitmiş oyunlar. <b>Talepler:</b> gelen ve gönderdiğin oyun davetleri.</li>
@@ -1327,9 +1327,21 @@ async function loadRep(){
 function vRAdm(){
  const L=R.reps||[];
  if(!L.length)return '<p class="mu" style="text-align:center;margin-top:30px">Bekleyen şikâyet yok.</p>';
- return L.map(x=>`<div class="card"><b>${esc(x.reported_name)}</b> <span class="mu">hakkında şikâyet (toplam ${x.total})</span>
- <p style="margin:6px 0">“${esc(x.reason)}”</p><small class="mu">Şikâyet eden: ${esc(x.reporter_name)} · ${hm(x.created_at)}</small>
- <div class="fr" style="flex-wrap:wrap;gap:6px;margin-top:8px"><button class="o" data-act="r_prof" data-id="${x.reported}" data-from="radm">Profil</button><button class="g" data-act="r_rdone" data-id="${x.id}" data-a="dismiss">Kapat</button><button class="o" data-act="r_rdone" data-id="${x.id}" data-a="reset_name">Takma adı sıfırla</button><button class="r" data-act="r_rdone" data-id="${x.id}" data-a="remove_photo">Fotoğrafı kaldır</button></div></div>`).join('');
+ return L.map(x=>{
+  const ev=x.evidence||[],bl=x.reporter_blocked_at;
+  const flags=[];
+  if(bl)flags.push('⚠️ Şikâyet eden, bu kişiyi '+(new Date(bl)<new Date(x.created_at)?'şikâyetten ÖNCE':'şikâyetten sonra')+' engellemiş ('+hm(bl)+').');
+  if(+x.msgs_reported===0&&+x.msgs_reporter>0)flags.push('⚠️ Şikâyet edilen aranızdaki sohbette hiç mesaj yazmamış.');
+  if(+x.reporter_age_days<2&&+x.reporter_games===0)flags.push('⚠️ Şikâyet eden yeni hesap ve hiç oyun bitirmemiş.');
+  if(+x.reporter_dismissed>=2)flags.push('⚠️ Şikâyet edenin '+x.reporter_dismissed+' şikâyeti daha önce haksız bulunmuş.');
+  const evh=ev.length?ev.map(m=>'<div style="margin:3px 0"><b>'+(m.mine?esc(x.reporter_name):esc(x.reported_name))+':</b> '+esc(m.body)+' <small class="mu">'+hm(m.at)+'</small></div>').join(''):'<div class="mu">Aralarında mesaj yok.</div>';
+  return `<div class="card"><b>${esc(x.reported_name)}</b> <span class="mu">hakkında şikâyet (${x.distinct_reporters} farklı kişi)</span>
+ <p style="margin:6px 0">“${esc(x.reason)}”</p>
+ <small class="mu">Şikâyet eden: <b>${esc(x.reporter_name)}</b> · hesap ${x.reporter_age_days} günlük · ${x.reporter_games} oyun bitirmiş · ${x.reporter_reports} şikâyet gönderdi (${x.reporter_dismissed} kapatıldı) · ${hm(x.created_at)}</small><br>
+ <small class="mu">Aralarındaki mesaj sayısı: ${esc(x.reporter_name)} ${x.msgs_reporter}, ${esc(x.reported_name)} ${x.msgs_reported}</small>
+ ${flags.map(f=>'<div style="color:#c0392b;font-size:13px;margin-top:4px">'+f+'</div>').join('')}
+ <details style="margin-top:6px"><summary>Son mesajlar (${ev.length})</summary><div style="font-size:13px;margin-top:4px">${evh}</div></details>
+ <div class="fr" style="flex-wrap:wrap;gap:6px;margin-top:8px"><button class="o" data-act="r_prof" data-id="${x.reported}" data-from="radm">Profil</button><button class="g" data-act="r_rdone" data-id="${x.id}" data-a="dismiss">Kapat (haksız)</button><button class="o" data-act="r_rdone" data-id="${x.id}" data-a="reset_name">Takma adı sıfırla</button><button class="r" data-act="r_rdone" data-id="${x.id}" data-a="remove_photo">Fotoğrafı kaldır</button></div></div>`}).join('');
 }
 VIEWS.radm=vRAdm;
 
